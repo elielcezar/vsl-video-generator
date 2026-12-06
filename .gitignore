@@ -1,0 +1,10 @@
+# Segredos e ambiente local
+.env
+.venv/
+__pycache__/
+
+# Campanhas: fotos de produto, roteiros e vídeos gerados (pesados e específicos de cada trabalho)
+campanhas/
+
+# Identidade visual do cliente (logo, mascote, manual): o repositório é público
+marca/id-visual/

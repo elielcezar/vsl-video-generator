@@ -1,0 +1,138 @@
+# ============================================================
+#  MODELO DE ROTEIRO. Não edite aqui: o `python campanha.py nova --roteiro <nome>`
+#  copia este arquivo para campanhas/<campanha>/roteiros/<nome>.yaml.
+#  Preencha os <...>. Já vem com as configurações econômicas:
+#    - casting em 1K (só para escolher o rosto)
+#    - clipes de 4 s (volta para 6 s sozinho se o modelo recusar)
+#    - cena de produto (c3) só com movimento de câmera, sem vídeo de IA
+#
+#  Ordem de trabalho e quantidades recomendadas (~R$ 15 a 22 por vídeo):
+#    python produzir.py <campanha> <nome> casting --n 4
+#    python produzir.py <campanha> <nome> escolher <n>     # decida o personagem AQUI
+#    python produzir.py <campanha> <nome> keyframe --n 2   # aprove e anote em `aprovado:`
+#    python produzir.py <campanha> <nome> video --cena c1-gancho --n 2
+#    python produzir.py <campanha> <nome> video --cena c2-atitude c4-olhar --n 1
+#    python montar.py <campanha> <nome>                    # ajuste os cortes em `montagem`
+# ============================================================
+
+titulo: <Título>
+bone: <sku>                    # pasta em <campanha>/entrada/bones/
+
+estilo: >-
+  Cinematic 35mm film look, natural light, shallow depth of field.
+  Muted palette: asphalt black, chalk off-white, concrete grey, with subtle
+  earthy beige and moss green accents. Brazilian city street, gritty but elegant.
+  No added logos, text, signs or brand names anywhere, except the logo already
+  on the cap from the reference photos, which must stay exactly as it is.
+
+# Descreva o tipo físico, cabelo, roupa. Termine com "...and the cap from the reference photos."
+personagem: >-
+  <A Brazilian woman in her mid 20s, ...> Wearing <roupa> and the cap from the
+  reference photos.
+
+referencias_bone: >-
+  Reference photos of the real cap (the PRODUCT), in this order:
+  photo 1 is the primary reference for the front, logo, colors and details;
+  <photo 2 shows ...: use it for ... only>.
+
+# Liste SÓ o que existe no boné real (cor, logo, costuras, fecho).
+fidelidade: >-
+  Product fidelity is the top priority: reproduce the cap EXACTLY as in the
+  references: <same color, same logo (do not redraw, simplify or change it), ...>.
+  Correct scale and fit for a real head, natural contact with hair and forehead.
+
+casting:
+  aspect_ratio: "4:5"
+  resolucao: 1K
+  prompt: >-
+    Casting portrait for a streetwear campaign. {personagem}
+    Medium shot from the chest up, body turned three-quarters, face toward the
+    camera, the cap front and logo clearly visible. Strong, relaxed posture,
+    street-smart confidence. Plain concrete grey wall behind, soft natural daylight.
+
+cenas:
+  c1-gancho:
+    aprovado: v1
+    texto: null
+    usa_personagem: true
+    keyframe: >-
+      Close-up: the cap from the reference photos falling in mid-air toward the
+      camera, the cap front and logo facing the camera, a hand reaching to catch it,
+      the person softly out of focus behind it. {personagem}
+    video: >-
+      Slow motion. The hand catches the falling cap and puts it on the head in one
+      confident motion, the cap front always facing the camera. The cap keeps its
+      exact shape, colors and logo.
+
+  c2-atitude:
+    aprovado: v1
+    texto: "<texto da cena>"
+    usa_personagem: true
+    keyframe: >-
+      {personagem} walking along a cracked concrete sidewalk, plain grey walls
+      without graffiti, calm and confident stride, the cap clearly visible.
+    video: >-
+      Tracking shot following the person as they walk, calm and confident stride.
+      Smooth camera movement.
+
+  c3-detalhe:
+    aprovado: v1
+    texto: "<texto da cena>"
+    usa_personagem: false
+    animacao: camera            # sem vídeo de IA: aproximação feita no montar.py
+    keyframe: >-
+      Product shot: the cap from the reference photos resting on dark asphalt, in
+      the same three-quarter angle as photo 1, soft side light revealing the fabric
+      texture and details. Medium close shot, the whole cap in frame.
+
+  c4-olhar:
+    aprovado: v1
+    texto: "<texto da cena>"
+    usa_personagem: true
+    keyframe: >-
+      Medium close-up: {personagem} leaning against a concrete wall at dusk, one
+      hand touching the cap brim, looking straight into the camera with a slight
+      half-smile, city lights starting to turn on behind.
+    video: >-
+      Adjusts the cap brim and looks into the camera with a slight half-smile.
+      City lights flicker on in the soft background.
+
+video_modelo: gemini-omni-flash-preview
+video_resolucao: 720p
+video_duracao: 4s               # use 6s só na cena que precisar de mais ação
+video_duracao_reserva: 6s
+
+assinatura:
+  duracao: 4.5
+  fundo: "#141414"
+  lettering: marca/id-visual/contravencao-lettering.svg
+  selo: marca/id-visual/macaco-negativo.svg
+  frase: "O estilo fora da lei."
+  site: contravencao.com
+
+montagem:
+  largura: 1080
+  altura: 1920
+  fps: 30
+  grade: >-
+    eq=contrast=1.06:saturation=0.86:gamma=0.98,
+    colorbalance=rs=0.02:bs=-0.02:rh=0.01:bh=-0.02,
+    vignette=angle=PI/5,
+    noise=alls=5:allf=t+u
+  texto_fonte: marca/fonts/Cormorant_Garamond/static/CormorantGaramond-MediumItalic.ttf
+  texto_tamanho: 96
+  texto_y: 0.56
+  # partes: [início, fim, velocidade] — ajuste depois de ver os clipes
+  trechos:
+    - cena: c1-gancho
+      clipe: v1
+      partes: [[0.0, 4.0, 1.6]]                 # 4 s acelerados para 2,5 s
+    - cena: c2-atitude
+      clipe: v1
+      partes: [[0.5, 3.5, 1.0]]
+    - cena: c3-detalhe
+      camera: {duracao: 4, zoom: [1.0, 1.6], foco: [0.45, 0.45]}   # foco = posição do logo (0-1)
+    - cena: c4-olhar
+      clipe: v1
+      partes: [[0.0, 4.0, 1.0]]
+      fade_out: 0.3

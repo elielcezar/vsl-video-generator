@@ -1,0 +1,94 @@
+# ============================================================
+#  Configuração do gerador de catálogo
+#  Edite à vontade: tudo que muda o resultado fica aqui.
+# ============================================================
+
+# Modelos disponíveis na API do Gemini (nov/2026):
+#   gemini-nano-banana-2.1  -> recomendado, rápido, até 10 imagens de objeto
+#   gemini-3-pro-image      -> Nano Banana Pro, mais caro, melhor em detalhe
+modelo: gemini-nano-banana-2.1
+
+# Resolução gerada pelo modelo: 1K, 2K ou 4K (K maiúsculo)
+resolucao: 2K
+
+# Quantas variações gerar por combinação boné × cena × formato
+variacoes: 2
+
+# Tentativas em caso de erro de rede/limite
+tentativas: 3
+
+# Tempo máximo de cada chamada à API, em segundos
+timeout_s: 180
+
+# Saída final (depois do recorte/redimensionamento)
+saida:
+  extensao: jpg        # jpg ou webp
+  qualidade: 90
+
+# Formatos de saída. aspect_ratio vai para a API;
+# largura/altura são o tamanho exato do arquivo final.
+formatos:
+  feed:
+    aspect_ratio: "4:5"
+    largura: 1080
+    altura: 1350
+  story:
+    aspect_ratio: "9:16"
+    largura: 1080
+    altura: 1920
+  loja:
+    aspect_ratio: "1:1"
+    largura: 1200
+    altura: 1200
+
+# Preços em US$ por 1 milhão de tokens, usados só para ESTIMAR o custo no
+# terminal e no manifesto. Fontes: blogs de terceiros, nov/2026. Confira em
+# https://ai.google.dev/gemini-api/docs/pricing e corrija aqui se mudar.
+# (1 imagem 2K ~ 1680 tokens de saída de imagem; 4K ~ 2520 no 2.1)
+precos:
+  gemini-nano-banana-2.1:
+    entrada: 0.50        # texto + imagens enviadas (estimativa)
+    saida_imagem: 30.00  # ~US$ 0,05 por imagem 2K
+    saida_texto: 3.00    # texto/pensamento gerado (estimativa)
+  gemini-3-pro-image:
+    entrada: 2.00
+    saida_imagem: 120.00 # ~US$ 0,134 por imagem 1K/2K
+    saida_texto: 12.00
+  # Vídeo (estimativa de terceiros, out/2026: ~5.792 tokens por segundo em 720p,
+  # ~US$ 0,10/s). Ajuste depois de comparar com o painel do Google.
+  gemini-omni-flash-preview:
+    entrada: 0.50
+    saida_video: 17.50
+    saida_texto: 3.00
+
+# Redimensiona as imagens de entrada antes de enviar (economiza e acelera)
+max_lado_entrada: 2048
+
+# ------------------------------------------------------------
+# Prompt. Variáveis disponíveis:
+#   {descricao}  -> conteúdo de <campanha>/entrada/bones/<sku>/descricao.txt (opcional)
+#   {extra_cena} -> conteúdo de <campanha>/entrada/cenas/<nome>.txt (opcional)
+#   {n_fotos}    -> quantas fotos do boné foram enviadas
+# Escrito em inglês porque os modelos seguem instruções de imagem
+# com mais precisão em inglês.
+# ------------------------------------------------------------
+prompt: |
+  You will receive images in this order:
+  - IMAGE 1: the SCENE (a person / environment).
+  - The next {n_fotos} image(s): reference photos of a real cap (the PRODUCT), possibly from different angles.
+
+  Task: produce a photorealistic e-commerce catalog photo of the SCENE where the person is wearing the PRODUCT cap.
+
+  Product fidelity is the top priority:
+  - Reproduce the cap EXACTLY as in the reference photos: same colors, same logo, same embroidery, same text, same stitching, same brim shape and curvature, same panels and same strap/closure.
+  - Do NOT invent, translate, simplify or redesign any logo or text. If a detail is not visible in the references, keep it plain.
+  - Correct scale and fit for a real head; natural contact with hair and forehead; realistic shadows on the face from the brim.
+
+  Scene rules:
+  - If the person in IMAGE 1 is already wearing a cap or hat, REPLACE it completely with the PRODUCT. Nothing of the old cap may remain: no old logo, no old colors, no old shape. Never blend the two caps.
+  - Keep the person, face, pose, clothing, background and overall lighting of IMAGE 1, adapting only what is needed to wear the cap.
+  - Match the cap lighting, color temperature and grain to the scene.
+  - Clean, sharp, professional streetwear catalog look. No watermarks, no added text, no borders.
+
+  Product notes: {descricao}
+  Scene notes: {extra_cena}

@@ -1,0 +1,3 @@
+google-genai  # use sempre a versão mais recente: pip install -U google-genai
+pillow>=10.0
+pyyaml>=6.0
